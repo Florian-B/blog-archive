@@ -1,0 +1,607 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head profile="http://gmpg.org/xfn/11">
+
+<title>Activer et configurer le server-status Apache (mod_status) - Blog de Florian Bogey</title>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+
+<link rel="stylesheet" type="text/css" href="wp-content/themes/bueno/style.css" media="screen" />
+<link rel="alternate" type="application/rss+xml" title="RSS 2.0" href="https://www.blog.florian-bogey.fr/feed" />
+<link rel="pingback" href="https://www.blog.florian-bogey.fr/xmlrpc.php" />
+   
+	<!--[if IE 6]>
+		<script type="text/javascript" src="https://www.blog.florian-bogey.fr/wp-content/themes/bueno/includes/js/pngfix.js"></script>
+		<script type="text/javascript" src="https://www.blog.florian-bogey.fr/wp-content/themes/bueno/includes/js/menu.js"></script>
+		<link rel="stylesheet" type="text/css" media="all" href="https://www.blog.florian-bogey.fr/wp-content/themes/bueno/css/ie6.css" />
+    <![endif]-->	
+	
+	<!--[if IE 7]>
+		<link rel="stylesheet" type="text/css" media="all" href="https://www.blog.florian-bogey.fr/wp-content/themes/bueno/css/ie7.css" />
+	<![endif]-->
+   
+
+<!-- This site is optimized with the Yoast WordPress SEO plugin v1.4.19 - http://yoast.com/wordpress/seo/ -->
+<meta name="description" content="Afin de connaitre l&#039;état d&#039;un serveur Apache en temps réel, il est possible de mettre en place des solutions de supervision telles que Nagios ou encore MRT - Systèmes et réseaux"/>
+<meta name="keywords" content="server-status,apache, Linux, mod_status, monitoring, serveur, slot, supervision, Tutoriel, Unix"/>
+<link rel="canonical" href="activer-et-configurer-le-server-status-apache-mod_status.html" />
+<meta property="og:locale" content="fr_FR" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Activer et configurer le server-status Apache (mod_status) - Blog de Florian Bogey" />
+<meta property="og:description" content="Afin de connaitre l&#039;état d&#039;un serveur Apache en temps réel, il est possible de mettre en place des solutions de supervision telles que Nagios ou encore MRT - Systèmes et réseaux" />
+<meta property="og:url" content="https://www.blog.florian-bogey.fr/activer-et-configurer-le-server-status-apache-mod_status.html" />
+<meta property="og:site_name" content="Blog de Florian Bogey" />
+<meta property="article:tag" content="apache" />
+<meta property="article:tag" content="Linux" />
+<meta property="article:tag" content="mod_status" />
+<meta property="article:tag" content="monitoring" />
+<meta property="article:tag" content="serveur" />
+<meta property="article:tag" content="slot" />
+<meta property="article:tag" content="supervision" />
+<meta property="article:tag" content="Tutoriel" />
+<meta property="article:tag" content="Unix" />
+<meta property="article:section" content="Systèmes et réseaux" />
+<meta property="article:published_time" content="2013-04-30T13:01:41+00:00" />
+<meta property="article:modified_time" content="2013-04-30T13:04:06+00:00" />
+<meta property="og:image" content="https://www.blog.florian-bogey.fr/wp-content/uploads/2013/04/electrocardiogramme-server-status-apache.jpg" />
+<meta property="og:image" content="http://www.blog.florian-bogey.fr/wp-content/uploads/2013/04/rapport-server-status-apache-mod-status.jpg" />
+<!-- / Yoast WordPress SEO plugin. -->
+
+<link rel="alternate" type="application/rss+xml" title="Blog de Florian Bogey &raquo; Activer et configurer le server-status Apache (mod_status) Flux des commentaires" href="https://www.blog.florian-bogey.fr/activer-et-configurer-le-server-status-apache-mod_status.html/feed" />
+<link rel='stylesheet' id='wordpress-popular-posts-css'  href='wp-content/plugins/wordpress-popular-posts/style/wpp.css@ver=2.3.7.css' type='text/css' media='all' />
+<link rel='stylesheet' id='contact-form-7-css'  href='wp-content/plugins/contact-form-7/includes/css/styles.css@ver=3.5.2.css' type='text/css' media='all' />
+<link rel='stylesheet' id='yarpp-thumbnails-yarpp-thumbnail-css'  href='wp-content/plugins/yet-another-related-posts-plugin/styles-thumbnails.php@width=120&amp;height=120&amp;ver=4.0.8.css' type='text/css' media='all' />
+<link rel='stylesheet' id='wp-pagenavi-css'  href='wp-content/plugins/wp-pagenavi/pagenavi-css.css@ver=2.70.css' type='text/css' media='all' />
+<script type='text/javascript' src='https://www.blog.florian-bogey.fr/wp-includes/js/comment-reply.min.js?ver=3.7.36'></script>
+<script type='text/javascript' src='https://www.blog.florian-bogey.fr/wp-includes/js/jquery/jquery.js?ver=1.10.2'></script>
+<script type='text/javascript' src='https://www.blog.florian-bogey.fr/wp-includes/js/jquery/jquery-migrate.min.js?ver=1.2.1'></script>
+<script type='text/javascript' src='wp-content/themes/bueno/includes/js/general.js@ver=3.7.36'></script>
+<script type='text/javascript' src='wp-content/themes/bueno/includes/js/superfish.js@ver=3.7.36'></script>
+<script type='text/javascript' src='wp-content/themes/bueno/includes/js/cufon.js@ver=3.7.36'></script>
+
+
+<!-- Theme version -->
+<meta name="generator" content="Bueno " />
+<meta name="generator" content="WooFramework 5.4.1" />
+
+<!-- Alt Stylesheet -->
+<link href="wp-content/themes/bueno/styles/blue.css" rel="stylesheet" type="text/css" />
+
+<!-- Custom Favicon -->
+<link rel="shortcut icon" href="https://www.blog.florian-bogey.fr/blog/wp-content/uploads/2012/12/favicon.ico"/>
+
+<!-- Woo Shortcodes CSS -->
+<link href="wp-content/themes/bueno/functions/css/shortcodes.css" rel="stylesheet" type="text/css" />
+
+<!-- Custom Stylesheet -->
+<link href="wp-content/themes/bueno/custom.css" rel="stylesheet" type="text/css" />
+	<style type="text/css">.recentcomments a{display:inline !important;padding:0 !important;margin:0 !important;}</style>
+<style type="text/css" id="syntaxhighlighteranchor"></style>
+
+<!--<link href="http://fonts.googleapis.com/css?family=Anton" rel="stylesheet" type="text/css" />-->
+<link href='http://fonts.googleapis.com/css?family=Droid+Sans:regular,bold' rel='stylesheet' type='text/css'/>
+
+<!-- Lightbox -->
+<script type="text/javascript" src="wp-content/themes/bueno/includes/js/jquery.lightbox-0.5.min.js"></script>
+<link rel="stylesheet" type="text/css" media="all" href="wp-content/themes/bueno/css/jquery.lightbox-0.5.css" />
+
+<!--[if IE 7]>
+	<link rel="stylesheet" type="text/css" media="all" href="https://www.blog.florian-bogey.fr/wp-content/themes/bueno/custom.ie.css" />
+<![endif]-->
+
+	<script type="text/javascript">
+	  var _gaq = _gaq || [];
+	  _gaq.push(['_setAccount', 'UA-404517-4']);
+	  _gaq.push(['_trackPageview']);
+
+	  (function() {
+		var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+		ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+		var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+	  })();
+	</script>
+</head>
+
+<body class="single single-post postid-507 single-format-standard unknown">
+
+<div style="background: #17517b; color: white; text-align: center; padding: 10px; font-size: 14px; font-weight: bold;">
+    <p>⚠️ Ce blog n'est plus mis à jour depuis 2013. Il reste accessible uniquement à titre d'archive.</p>
+</div>
+
+<div id="container">
+
+	<div id="navigation">
+
+		<div class="col-full">
+				        <ul id="catnav" class="nav fl">
+	        		            	<li class="cat-item cat-item-3"><a href="category/developpement-web.html" title="Voir tous les articles classés dans Développement web">Développement web</a>
+<ul class='children'>
+	<li class="cat-item cat-item-4"><a href="category/developpement-web/javascript.html" title="Voir tous les articles classés dans JavaScript">JavaScript</a>
+</li>
+	<li class="cat-item cat-item-5"><a href="category/developpement-web/php.html" title="Voir tous les articles classés dans PHP">PHP</a>
+</li>
+</ul>
+</li>
+	<li class="cat-item cat-item-13"><a href="category/infographies.html" title="Voir tous les articles classés dans Infographies">Infographies</a>
+</li>
+	<li class="cat-item cat-item-12"><a href="category/logiciels.html" title="Voir tous les articles classés dans Logiciels">Logiciels</a>
+</li>
+	<li class="cat-item cat-item-11"><a href="category/news-diverses.html" title="Voir tous les articles classés dans News diverses">News diverses</a>
+</li>
+	<li class="cat-item cat-item-1"><a href="category/non-classe.html" title="Voir tous les articles classés dans Non classé">Non classé</a>
+</li>
+	<li class="cat-item cat-item-14"><a href="category/reseaux-sociaux.html" title="Voir tous les articles classés dans Réseaux sociaux">Réseaux sociaux</a>
+</li>
+	<li class="cat-item cat-item-10"><a href="category/securite.html" title="Voir tous les articles classés dans Sécurité">Sécurité</a>
+</li>
+	<li class="cat-item cat-item-45"><a href="category/systemes-et-reseaux.html" title="Voir tous les articles classés dans Systèmes et réseaux">Systèmes et réseaux</a>
+<ul class='children'>
+	<li class="cat-item cat-item-8"><a href="category/systemes-et-reseaux/administration-linux.html" title="Voir tous les articles classés dans Administration Linux">Administration Linux</a>
+</li>
+	<li class="cat-item cat-item-9"><a href="category/systemes-et-reseaux/administration-windows.html" title="Voir tous les articles classés dans Administration Windows">Administration Windows</a>
+</li>
+</ul>
+</li>
+	            	        </ul><!-- /#nav -->
+	        	        <!--<div id="topsearch" class="fr">
+	   			<form method="get" id="searchform_top" action="https://www.blog.florian-bogey.fr">
+        			<input type="text" class="field" name="s" value="Rechercher..." onfocus="if (this.value == 'Rechercher...') {this.value = '';}" onblur="if (this.value == '') {this.value = 'Rechercher...';}" />
+       				<input type="submit" class="submit" name="submit" value="Rechercher" />
+ 		  		</form>
+ 		  	</div>--><!-- /#topsearch -->
+        
+        </div><!-- /.col-full -->
+        
+	</div><!-- /#navigation -->
+
+	<div id="header" class="col-full">
+   
+		<div id="logo" class="fl">
+	       
+	       	<a href="index.html" title="// Développeur Web &#8211; Administrateur système"><img class="title" src="wp-content/uploads/2012/12/logo31.png" alt="Blog de Florian Bogey" /></a>
+	      	
+	      		      		<span class="site-title"><a href="index.html">Blog de Florian Bogey</a></span>
+	      		      	
+	      		<span class="site-description">// Développeur Web &#8211; Administrateur système</span>
+	      	
+		</div><!-- /#logo -->
+	       
+	   	<div id="pagenav" class="nav fr">
+				   		<ul>
+	   				   				            <li class="b page_item current_page_item"><a href="index.html">Accueil</a></li>
+		    	<li class="page_item page-item-16"><a href="plan-du-site.html">Plan du site</a></li>
+		    			    	<li class="rss"><a href="https://www.blog.florian-bogey.fr/feed">RSS</a></li>
+	    	</ul>
+	    		    </div><!-- /#pagenav -->
+		<div id="customHeaderImage"></div>
+	</div><!-- /#header -->       
+    <div id="content" class="col-full">
+		<div id="main" class="col-left">
+		
+			<div id="breadcrumb"><p>Vous êtes ici : <span xmlns:v="http://rdf.data-vocabulary.org/#"><span typeof="v:Breadcrumb"><a href="index.html" rel="v:url" property="v:title">Accueil</a></span> » <span typeof="v:Breadcrumb"><a href="category/systemes-et-reseaux.html" rel="v:url" property="v:title">Systèmes et réseaux</a></span> » <span typeof="v:Breadcrumb"><strong class="breadcrumb_last" property="v:title">Activer et configurer le server-status Apache (mod_status)</strong></span></span></p></div>			
+                                    
+                <div class="post">
+
+                    <h1 class="title"><a href="activer-et-configurer-le-server-status-apache-mod_status.html" rel="bookmark" title="Activer et configurer le server-status Apache (mod_status)">Activer et configurer le server-status Apache (mod_status)</a></h1>
+                    
+                    <p class="date">
+                    	<span class="day">30</span>
+                    	<span class="month">avr</span>
+                    </p>
+                    
+                    <div class="entry">
+					
+                    <a href="wp-content/uploads/2013/04/electrocardiogramme-server-status-apache.jpg" rel=lightbox title="Activer et configurer le server-status Apache (mod_status)"><img src="wp-content/uploads/2013/04/electrocardiogramme-server-status-apache-490x200.jpg" alt="Electrocardiogramme server-status Apache"  width="490"  height="200"  class="woo-image thumbnail" /></a>                    	<p>Afin de connaitre l&rsquo;état d&rsquo;un serveur Apache en temps réel, il est possible de mettre en place des solutions de supervision telles que Nagios ou encore MRTG. Cependant, il existe un module d&rsquo;Apache nommé <strong>mod_status</strong> qui permet via une page HMTL de connaitre l&rsquo;état du serveur à un instant T, sur cette page il sera possible en autre de voir : les &laquo;&nbsp;slots&nbsp;&raquo; Apache en mémoire, les requêtes, les temps d’exécution, la charge processeur, etc.</p>
+<p>Cet outil sera aussi très pratique pour suivre les soucis de surconsommation de mémoire ainsi que les scripts demandant trop de ressources. Dans ce petit tutoriel, nous allons voir comment activer, configurer et comprendre la page <strong>server-status</strong>.</p>
+<p><span id="more-507"></span></p>
+<h2 class="paddingTop">1 – Activation</h2>
+<p>Par défaut sous les distributions basées sur <strong>Red Hat</strong> (CentOS, Fedora, RHEL), le module<strong> mod_status</strong> est chargé par défaut, pour activer l&rsquo;affichage de la page <strong>server-status</strong>, il suffit d&rsquo;éditer le fichier de configuration d&rsquo;Apache pour décommenter certaines lignes.</p>
+<p>Éditer le fichier de configuration d&rsquo;Apache (le fichier peut se trouver à un autre emplacement suivant la distribution)</p>
+<pre class="brush: plain; gutter: false; title: ; notranslate" title="">vi /etc/httpd/conf/httpd.conf</pre>
+<p>Rechercher et décommenter la ligne (qui permet d&rsquo;afficher un rapport détaillé)</p>
+<pre class="brush: plain; gutter: false; title: ; notranslate" title="">ExtendedStatus On</pre>
+<p>Puis rechercher le bloc, pour décommenter certaines lignes</p>
+<pre class="brush: plain; gutter: false; title: ; notranslate" title="">
+&lt;Location /server-status&gt;
+     SetHandler server-status
+     Order deny,allow
+     Deny from all
+     Allow from 127.0.0.1 92.XXX.XX.XX
+&lt;/Location&gt;
+</pre>
+<p>La ligne <strong>Deny from all</strong> permet de refuser l&rsquo;accès à tout le monde et <strong>Allow from 127.0.0.1 92.XXX.XX.XX</strong> permet d&rsquo;autoriser l&rsquo;accès à certaines IP. Il est bien entendu possible de supprimer ces deux lignes, l&rsquo;accès sera alors autorisé pour tout le monde.</p>
+<p>Il est ensuite nécessaire de recharger la configuration d&rsquo;<strong>Apache</strong></p>
+<pre class="brush: plain; gutter: false; title: ; notranslate" title="">service httpd reload</pre>
+<p>Vous pouvez maintenant accéder à la page <strong>server-status</strong> via l&rsquo;adresse :</p>
+<pre class="brush: plain; gutter: false; title: ; notranslate" title="">http://votre-server/server-status</pre>
+<p>Pour une actualisation automatique de la page, il faut utiliser le paramètre refresh (en seconde), ici la page sera automatiquement rechargée toutes les 10 secondes :</p>
+<pre class="brush: plain; gutter: false; title: ; notranslate" title="">http://votre-server/server-status?refresh=10</pre>
+<h2 class="paddingTop">2 – Rapport</h2>
+<p><strong>Voici un exemple de rapport :</strong></p>
+<p><a title="Exemple de rapport server-status via apache mod_status" href="wp-content/uploads/2013/04/rapport-server-status-apache-mod-status.jpg" target="_blank"><img alt="rapport server-status apache mod_status" src="wp-content/uploads/2013/04/rapport-server-status-apache-mod-status.jpg" width="500" /></a></p>
+<p><strong>Dans la première partie</strong> du rapport on peut voir (outre la date) :</p>
+<ul>
+<li>Que le serveur a été redémarré il y a 13 minutes</li>
+<li>L&rsquo;utilisation du processeur (moins de 1%)</li>
+<li>Qu&rsquo;il y a en moyenne sur le serveur 0,172 requêtes/seconde</li>
+<li>Que le trafic est de 975 octets/seconde</li>
+<li>Une requête fait en moyenne 5,5Ko</li>
+<li> Une requête en cours de traitement et 8 slots sont libres (pour des connexions futures).</li>
+</ul>
+<p>Nous pourrons ici détecter sur le serveur est surchargé.</p>
+<p><strong>Ensuite, dans une deuxième partie</strong>, nous pouvons voir un tableau de caractère, chaque caractère représente l&rsquo;état d&rsquo;un slot Apache, soit :</p>
+<ul>
+<li>&laquo;&nbsp;<strong>_</strong>&nbsp;&raquo; : Slot en attente de connexion (prête à recevoir un client)</li>
+<li>&laquo;&nbsp;<strong>S</strong>&nbsp;&raquo; : Slot en cours de démarrage</li>
+<li>&laquo;&nbsp;<strong>R</strong>&nbsp;&raquo; : Le slot lit la requête du client</li>
+<li>&laquo;&nbsp;<strong>W</strong>&nbsp;&raquo; : Le slot envoie le résultat de la requête au client</li>
+<li>&laquo;&nbsp;<strong>K</strong>&nbsp;&raquo; : Le slot est en attente d&rsquo;une requête du même client (Keepalive)</li>
+<li>&laquo;&nbsp;<strong>D</strong>&nbsp;&raquo; : Le slot effectue une requête DNS</li>
+<li>&laquo;&nbsp;<strong>C</strong>&nbsp;&raquo; : Le slot ferme la connexion avec le client</li>
+<li>&laquo;&nbsp;<strong>L</strong>&nbsp;&raquo; : Le slot écrit dans les fichiers de log (journaux)</li>
+<li>&laquo;&nbsp;<strong>G</strong>&nbsp;&raquo; : Le slot &laquo;&nbsp;meurt&nbsp;&raquo; car inutile</li>
+<li>&laquo;&nbsp;<strong>I</strong>&nbsp;&raquo; : Idle cleanup of worker</li>
+<li>&laquo;&nbsp;<strong>.</strong>&nbsp;&raquo; : Aucune activité</li>
+</ul>
+<p><strong>La dernière partie du rapport</strong> contient la liste des tâches effectuées par les slots Apache, la correspondance des colonnes est la suivante (seul  les plus importantes seront détaillées) :</p>
+<ul>
+<li>&laquo;&nbsp;<strong>PID</strong>&nbsp;&raquo; : Le PID système du processus Apache</li>
+<li>&laquo;&nbsp;<strong>M</strong>&nbsp;&raquo; : Le statut du slot (Voir précédemment).</li>
+<li>&laquo;&nbsp;<strong>CPU</strong>&nbsp;&raquo; : Le temps d&rsquo;utilisation processeur pour exécuter la requête (en seconde)</li>
+<li>&laquo;&nbsp;<strong>SS</strong>&nbsp;&raquo; : Le temps d&rsquo;inactivité du slot depuis la dernière requête (en seconde)</li>
+<li>&laquo;&nbsp;<strong>Req</strong>&nbsp;&raquo; : Le temps d’exécution de la dernière requête (en milliseconde)</li>
+<li>&laquo;&nbsp;<strong>Slot</strong>&nbsp;&raquo; : Le nombre de Ko transféré par ce slot</li>
+<li>&laquo;&nbsp;<strong>Client</strong>&nbsp;&raquo; : L&rsquo;adresse IP du client (visiteur)</li>
+<li>&laquo;&nbsp;<strong>VHost</strong>&nbsp;&raquo; : L&rsquo;adresse du site Internet pour lequel la requête est exécutée</li>
+<li>&laquo;&nbsp;<strong>Request</strong>&nbsp;&raquo; : La requête exécutée</li>
+</ul>
+<p>Nous pourrons ici cibler précisément quel script tourne en boucle, connait des soucis de surconsommation de ressources, etc.</p>
+<h2 class="paddingTop">3 – Configurations supplémentaires</h2>
+<p><strong>Pour aller plus loin dans la configuration de server-status :</strong></p>
+<p>Il est aussi possible de <strong>changer l&rsquo;adresse de la page</strong> en modifiant la ligne</p>
+<pre class="brush: plain; gutter: false; title: ; notranslate" title="">&lt;Location /server-status&gt;</pre>
+<p>En</p>
+<pre class="brush: plain; gutter: false; title: ; notranslate" title="">&lt;Location /nouvelle-adresse&gt;</pre>
+<p>Ainsi le rapport sera accessible via l&rsquo;adresse : http://votre-server/nouvelle-adresse</p>
+<p>Si vous ne souhaitez pas mettre en place de <strong>filtrage IP</strong> pour l&rsquo;accès à la page (ou en complément), il est possible de protéger la page via un <strong>mot de passe</strong> en utilisant un htpasswd. Pour ce faire, il faut ajouter les lignes suivantes avant &lt;/Location&gt;</p>
+<pre class="brush: plain; gutter: false; title: ; notranslate" title="">
+AuthUserFile &quot;/var/www/.htpasswd&quot;
+AuthName &quot;Veuillez vous identifier&quot;
+AuthType Basic
+Require valid-user
+</pre>
+<p>Ensuite pour le contenu du fichier .htpasswd, vous pouvez utiliser un <a title="htpasswd" href="http://www.infowebmaster.fr/outils/crypter-htpasswd.php" target="_blank">générateur</a>.</p>
+<div style="margin-bottom:20px; margin-top:30px;"><div style="display:inline;"><iframe src="https://www.facebook.com/plugins/like.php?href=https%3A%2F%2Fwww.blog.florian-bogey.fr%2Factiver-et-configurer-le-server-status-apache-mod_status.html&amp;send=false&amp;layout=button_count&amp;width=120&amp;show_faces=false&amp;action=like&amp;colorscheme=light&amp;font&amp;height=21" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:120px; height:21px;" allowTransparency="true"></iframe></div><div style="display:inline;"><a href="https://twitter.com/share?url=https%3A%2F%2Fwww.blog.florian-bogey.fr%2Factiver-et-configurer-le-server-status-apache-mod_status.html" class="twitter-share-button" data-count="horizontal">Tweet</a><script type="text/javascript" src="https://platform.twitter.com/widgets.js"></script></div><div style="display:inline;"><g:plusone size="medium" href="https://www.blog.florian-bogey.fr/activer-et-configurer-le-server-status-apache-mod_status.html"></g:plusone><script type="text/javascript">(function() { var po = document.createElement('script'); po.type = 'text/javascript'; po.async = true; po.src = 'https://apis.google.com/js/plusone.js'; var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(po, s); })();</script></div></div><div class='yarpp-related'>
+<h3>Articles similaires:</h3>
+<div class="yarpp-thumbnails-horizontal">
+<a class='yarpp-thumbnail' href='cacher-la-version-dapache.html' title='Cacher la version d&rsquo;un serveur Apache'>
+<img width="120" height="120" src="wp-content/uploads/2013/03/securite-serveur-web-apache-120x120.jpg" class="attachment-yarpp-thumbnail wp-post-image" alt="securité serveur web apache" /><span class="yarpp-thumbnail-title">Cacher la version d&rsquo;un serveur Apache</span></a>
+<a class='yarpp-thumbnail' href='tutoriel-tests-montee-charge-tsung-partie-2.html' title='Effectuer des tests de montée en charge avec Tsung (Partie 2 &#8211; Configuration)'>
+<img width="120" height="120" src="wp-content/uploads/2013/02/test-montee-en-charge-tsung-120x120.png" class="attachment-yarpp-thumbnail wp-post-image" alt="Tsung, test de montée en charge" /><span class="yarpp-thumbnail-title">Effectuer des tests de montée en charge avec Tsung (Partie 2 &#8211; Configuration)</span></a>
+<a class='yarpp-thumbnail' href='tutoriel-tests-montee-charge-tsung-partie-3.html' title='Effectuer des tests de montée en charge avec Tsung (Partie 3 &#8211; Le test)'>
+<img width="120" height="120" src="wp-content/uploads/2013/02/test-montee-en-charge-tsung-2-120x120.png" class="attachment-yarpp-thumbnail wp-post-image" alt="Tsung, test de montée en charge" /><span class="yarpp-thumbnail-title">Effectuer des tests de montée en charge avec Tsung (Partie 3 &#8211; Le test)</span></a>
+</div>
+</div>
+                    </div>					           
+					
+					<!--<p id="tags">Mots-clés&nbsp;: <a href="https://www.blog.florian-bogey.fr/tag/apache" rel="tag">apache</a>, <a href="https://www.blog.florian-bogey.fr/tag/linux" rel="tag">Linux</a>, <a href="https://www.blog.florian-bogey.fr/tag/mod_status" rel="tag">mod_status</a>, <a href="https://www.blog.florian-bogey.fr/tag/monitoring" rel="tag">monitoring</a>, <a href="https://www.blog.florian-bogey.fr/tag/serveur" rel="tag">serveur</a>, <a href="https://www.blog.florian-bogey.fr/tag/slot" rel="tag">slot</a>, <a href="https://www.blog.florian-bogey.fr/tag/supervision" rel="tag">supervision</a>, <a href="https://www.blog.florian-bogey.fr/tag/tutoriel" rel="tag">Tutoriel</a>, <a href="https://www.blog.florian-bogey.fr/tag/unix" rel="tag">Unix</a></p>-->		
+                    <div class="post-meta">
+                    
+                    	<ul>
+                    		<li class="comments">
+                    			<span class="head">Commentaires</span>
+                    			<span class="body"><a href="activer-et-configurer-le-server-status-apache-mod_status.html#comments" title="Commentaire sur Activer et configurer le server-status Apache (mod_status)">1 Commentaire</a></span>
+                    		</li>
+                    		<li class="categories">
+                    			<span class="head">Catégories</span>
+                    			<span class="body"><a href="category/systemes-et-reseaux.html" title="Voir tous les articles dans Systèmes et réseaux" rel="category tag">Systèmes et réseaux</a></span>
+                    		</li>
+                    		<li class="author">
+                    			<span class="head">Auteur</span>
+                    			<span class="body"><a href="author/florian.html" title="Articles par Florian" rel="author">Florian</a></span>
+                    		</li>
+                    	</ul>
+                    	
+                    	<div class="fix"></div>
+                    
+                    </div><!-- /.post-meta -->
+
+                    <div id="nav-below">
+                        
+                        <div class="nav-prev fl"><a href="empecher-les-depassements-de-memoire-sur-un-serveur-linux.html" rel="prev"><span class="meta-nav">&larr;</span> Empêcher les dépassements de mémoire sur un serveur Linux</a></div>
+                        <div class="nav-next fr"><a href="les-raccourcis-clavier-pour-vi-vim.html" rel="next">Les raccourcis clavier pour Vi/Vim <span class="meta-nav">&rarr;</span></a></div>
+                        
+                        <div class="fix"></div>
+                        
+                    </div><!-- #nav-below -->
+
+                </div><!-- /.post -->
+                
+				
+<!-- You can start editing here. -->
+
+					
+		<div id="comments">
+
+			<h3>Une Réponse pour &#8220;Activer et configurer le server-status Apache (mod_status)&#8221;</h3>
+
+			<ol class="commentlist">
+				                 
+	<li class="comment even thread-even depth-1" id="li-comment-7299">
+    
+    	<a name="comment-7299"></a>
+      	
+      	<div class="comment-container">
+      	
+	      	<div class="comment-head">
+	      	
+	    			      		
+	  	  			<div class="avatar"><img alt='' src='https://secure.gravatar.com/avatar/2238e3d1751079e289a0726adaade0e7?s=48&amp;d=https%3A%2F%2Fsecure.gravatar.com%2Favatar%2Fad516503a11cd5ca435acc9bb6523536%3Fs%3D48&amp;r=G' class='photo avatar avatar-48 photo' height='48' width='48' /></div>
+	      	
+	 	     		        	
+	        	<span class="name"><a href='http://blogmotion.fr' rel='external nofollow' class='url url'>xhark</a></span>
+	        	
+	        		        	
+	        		<span class="date">26 novembre 2014 à 21 h 09 min</span>
+	        		<span class="edit"></span>
+	        		<span class="perma"><a href="activer-et-configurer-le-server-status-apache-mod_status.html#comment-7299" title="Lien direct pour ce commentaire">#</a></span>
+	        	
+	        		        	
+	        	<div class="fix"></div>
+	          	
+			</div><!-- /.comment-head -->
+	      
+	   		<div class="comment-entry"  id="comment-7299">
+			
+				<p>Voici pour Debian <a href="http://www.rackspace.com/knowledge_center/article/enabling-and-using-apaches-modstatus-on-debian-and-ubuntu" rel="nofollow">http://www.rackspace.com/knowledge_center/article/enabling-and-using-apaches-modstatus-on-debian-and-ubuntu</a></p>
+	            
+	            				
+				<div class="reply">
+	            		            </div><!-- /.reply -->
+	
+			</div><!-- /comment-entry -->
+		
+		</div><!-- /.comment-container -->
+		
+		</li><!-- #comment-## -->
+		
+			</ol>    
+
+			<div class="navigation">
+				<div class="fl"></div>
+				<div class="fr"></div>
+				<div class="fix"></div>
+			</div><!-- /.navigation -->
+			
+		</div> <!-- /#comments_wrap -->
+			
+		    	
+	
+                                                    
+			  
+        
+		</div><!-- /#main -->
+
+        <div id="sidebar" class="col-right">
+		
+	<!-- Widgetized Sidebar -->	
+	<div id="search_main" class="widget">
+
+	<h3>Rechercher</h3>
+
+    <form method="get" id="searchform" action="index.html">
+        <input type="text" class="field" name="s" id="s"  value="Rechercher..." onfocus="if (this.value == 'Rechercher...') {this.value = '';}" onblur="if (this.value == '') {this.value = 'Rechercher...';}" />
+        <input type="submit" class="submit" name="submit" value="Rechercher" />
+    </form>
+    
+    <div class="fix"></div>
+    
+</div>
+		<div id="recent-posts-2" class="widget widget_recent_entries">		<h3>Articles récents</h3>		<ul>
+					<li>
+				<a href="activer-la-reecriture-mod_rewrite-durl-sous-wamp.html">Activer la réécriture (mod_rewrite) d’URL sous WAMP</a>
+						</li>
+					<li>
+				<a href="php-trier-tableau-suivant-valeur-clef.html">PHP : Trier un tableau suivant la valeur d&rsquo;une clé</a>
+						</li>
+					<li>
+				<a href="les-raccourcis-clavier-pour-vi-vim.html">Les raccourcis clavier pour Vi/Vim</a>
+						</li>
+					<li>
+				<a href="activer-et-configurer-le-server-status-apache-mod_status.html">Activer et configurer le server-status Apache (mod_status)</a>
+						</li>
+					<li>
+				<a href="empecher-les-depassements-de-memoire-sur-un-serveur-linux.html">Empêcher les dépassements de mémoire sur un serveur Linux</a>
+						</li>
+				</ul>
+		</div><!-- Wordpress Popular Posts Plugin v2.3.7 [W] [weekly] [views] [custom] -->
+<div id="wpp-2" class="widget popular-posts">
+<h3>Articles populaires</h3><ul>
+<li> <a href="supprimer-le-mot-de-passe-dun-certificat-ssl.html" title="Supprimer le mot de passe d'un certificat SSL">Supprimer le mot de passe d'un certificat SSL</a> </li>
+<li> <a href="mobiledetect-detecter-les-smartphonestablettes-en-php.html" title="Mobile detect : Détecter les smartphones/tablettes en php">Mobile detect : Détecter les smartphones/tablettes en php</a> </li>
+<li> <a href="transferer-wordpress-sur-un-serveur-web.html" title="Transférer wordpress sur un serveur web">Transférer wordpress sur un serveur web</a> </li>
+<li> <a href="alias-sh-partagezsynchronisez-vos-alias-unix.html" title="Alias.sh : Partagez/Synchronisez vos alias Unix">Alias.sh : Partagez/Synchronisez vos alias Unix</a> </li>
+<li> <a href="installer-les-virtualbox-guest-additions-sur-centosrhelfedora.html" title="Installer les VirtualBox Guest Additions sur CentOS/Fedora/RHEL">Installer les VirtualBox Guest Additions sur CentOS/Fedora/RHEL</a> </li>
+<li> <a href="detecter-une-requete-ajax-en-php.html" title="Détecter une requête AJAX en PHP">Détecter une requête AJAX en PHP</a> </li>
+<li> <a href="forcer-les-www-devant-un-domaine.html" title="Forcer les www devant un nom de domaine">Forcer les www devant un nom de domaine</a> </li>
+<li> <a href="installer-la-derniere-version-de-firefox-sur-centosfedorared-hat.html" title="Installer la dernière version de Firefox sur CentOS/Fedora/RHEL">Installer la dernière version de Firefox sur CentOS/Fedora/RHEL</a> </li>
+<li> <a href="installer-cron-crond-crontab-sur-centosfedorarhel.html" title="Installer Cron (Crond, Crontab) sur CentOS/Fedora/RHEL">Installer Cron (Crond, Crontab) sur CentOS/Fedora/RHEL</a> </li>
+<li> <a href="infographie-la-consommation-des-datacenters-ovh.html" title="Infographie : La consommation des datacenters OVH">Infographie : La consommation des datacenters OVH</a> </li>
+</ul>
+</div>
+<!-- End Wordpress Popular Posts Plugin v2.3.7 -->
+<div id="recent-comments-2" class="widget widget_recent_comments"><h3>Commentaires récents</h3><ul id="recentcomments"><li class="recentcomments">Amaury le Cour dans <a href="installer-un-certificat-ssl-sous-wamp.html#comment-20695">Installer un certificat SSL sous WAMP</a></li><li class="recentcomments">Issa dans <a href="activer-la-reecriture-mod_rewrite-durl-sous-wamp.html#comment-18451">Activer la réécriture (mod_rewrite) d’URL sous WAMP</a></li><li class="recentcomments"><a href='http://www.pearltrees.com/arnaudetchegoyhen/apache-wamp-http-php/id18449260/item208863571' rel='external nofollow' class='url'>Apache WAMP http PHP | Pearltrees</a> dans <a href="installer-un-certificat-ssl-sous-wamp.html#comment-17240">Installer un certificat SSL sous WAMP</a></li><li class="recentcomments">Web-Medias dans <a href="installer-un-certificat-ssl-sous-wamp.html#comment-17238">Installer un certificat SSL sous WAMP</a></li><li class="recentcomments"><a href='https://logd.fr' rel='external nofollow' class='url'>feodor</a> dans <a href="php-trier-tableau-suivant-valeur-clef.html#comment-14965">PHP : Trier un tableau suivant la valeur d&rsquo;une clé</a></li></ul></div><div id="categories-2" class="widget widget_categories"><h3>Catégories</h3>		<ul>
+	<li class="cat-item cat-item-8"><a href="category/systemes-et-reseaux/administration-linux.html" title="Voir tous les articles classés dans Administration Linux">Administration Linux</a>
+</li>
+	<li class="cat-item cat-item-9"><a href="category/systemes-et-reseaux/administration-windows.html" title="Voir tous les articles classés dans Administration Windows">Administration Windows</a>
+</li>
+	<li class="cat-item cat-item-3"><a href="category/developpement-web.html" title="Voir tous les articles classés dans Développement web">Développement web</a>
+</li>
+	<li class="cat-item cat-item-13"><a href="category/infographies.html" title="Voir tous les articles classés dans Infographies">Infographies</a>
+</li>
+	<li class="cat-item cat-item-4"><a href="category/developpement-web/javascript.html" title="Voir tous les articles classés dans JavaScript">JavaScript</a>
+</li>
+	<li class="cat-item cat-item-12"><a href="category/logiciels.html" title="Voir tous les articles classés dans Logiciels">Logiciels</a>
+</li>
+	<li class="cat-item cat-item-11"><a href="category/news-diverses.html" title="Voir tous les articles classés dans News diverses">News diverses</a>
+</li>
+	<li class="cat-item cat-item-1"><a href="category/non-classe.html" title="Voir tous les articles classés dans Non classé">Non classé</a>
+</li>
+	<li class="cat-item cat-item-5"><a href="category/developpement-web/php.html" title="Voir tous les articles classés dans PHP">PHP</a>
+</li>
+	<li class="cat-item cat-item-14"><a href="category/reseaux-sociaux.html" title="Voir tous les articles classés dans Réseaux sociaux">Réseaux sociaux</a>
+</li>
+	<li class="cat-item cat-item-10"><a href="category/securite.html" title="Voir tous les articles classés dans Sécurité">Sécurité</a>
+</li>
+	<li class="cat-item cat-item-45"><a href="category/systemes-et-reseaux.html" title="Voir tous les articles classés dans Systèmes et réseaux">Systèmes et réseaux</a>
+</li>
+		</ul>
+</div><div id="tag_cloud-2" class="widget widget_tag_cloud"><h3>Mots-clés</h3><div class="tagcloud"><a href='tag/alias.html' class='tag-link-66' title='1 sujet' style='font-size: 8pt;'>Alias</a>
+<a href='tag/apache.html' class='tag-link-49' title='7 sujets' style='font-size: 17.882352941176pt;'>apache</a>
+<a href='tag/apache-ssl.html' class='tag-link-54' title='1 sujet' style='font-size: 8pt;'>apache ssl</a>
+<a href='tag/centos.html' class='tag-link-80' title='7 sujets' style='font-size: 17.882352941176pt;'>centos</a>
+<a href='tag/certificat.html' class='tag-link-46' title='2 sujets' style='font-size: 10.964705882353pt;'>certificat</a>
+<a href='tag/certificat-ssl.html' class='tag-link-53' title='2 sujets' style='font-size: 10.964705882353pt;'>certificat ssl</a>
+<a href='tag/charge.html' class='tag-link-105' title='3 sujets' style='font-size: 12.941176470588pt;'>charge</a>
+<a href='tag/detection.html' class='tag-link-56' title='2 sujets' style='font-size: 10.964705882353pt;'>detection</a>
+<a href='tag/erlang.html' class='tag-link-107' title='3 sujets' style='font-size: 12.941176470588pt;'>erlang</a>
+<a href='tag/fedora.html' class='tag-link-81' title='3 sujets' style='font-size: 12.941176470588pt;'>fedora</a>
+<a href='tag/infographie.html' class='tag-link-136' title='4 sujets' style='font-size: 14.588235294118pt;'>Infographie</a>
+<a href='tag/installation.html' class='tag-link-99' title='5 sujets' style='font-size: 15.905882352941pt;'>Installation</a>
+<a href='tag/javascript-2.html' class='tag-link-87' title='2 sujets' style='font-size: 10.964705882353pt;'>javascript</a>
+<a href='tag/jquery.html' class='tag-link-86' title='2 sujets' style='font-size: 10.964705882353pt;'>jquery</a>
+<a href='tag/kernel.html' class='tag-link-74' title='3 sujets' style='font-size: 12.941176470588pt;'>kernel</a>
+<a href='tag/linux.html' class='tag-link-64' title='13 sujets' style='font-size: 22pt;'>Linux</a>
+<a href='tag/load.html' class='tag-link-106' title='3 sujets' style='font-size: 12.941176470588pt;'>load</a>
+<a href='tag/migration.html' class='tag-link-61' title='1 sujet' style='font-size: 8pt;'>migration</a>
+<a href='tag/mobile.html' class='tag-link-55' title='1 sujet' style='font-size: 8pt;'>mobile</a>
+<a href='tag/mobile-detect.html' class='tag-link-59' title='1 sujet' style='font-size: 8pt;'>mobile detect</a>
+<a href='tag/montee-en-charge.html' class='tag-link-110' title='3 sujets' style='font-size: 12.941176470588pt;'>montée en charge</a>
+<a href='tag/noyau.html' class='tag-link-144' title='2 sujets' style='font-size: 10.964705882353pt;'>Noyau</a>
+<a href='tag/openssl.html' class='tag-link-50' title='1 sujet' style='font-size: 8pt;'>openssl</a>
+<a href='tag/passphrase.html' class='tag-link-48' title='1 sujet' style='font-size: 8pt;'>passphrase</a>
+<a href='tag/php.html' class='tag-link-5' title='4 sujets' style='font-size: 14.588235294118pt;'>PHP</a>
+<a href='tag/phpmyadmin.html' class='tag-link-62' title='2 sujets' style='font-size: 10.964705882353pt;'>phpmyadmin</a>
+<a href='tag/red-hat.html' class='tag-link-83' title='4 sujets' style='font-size: 14.588235294118pt;'>red hat</a>
+<a href='tag/redhat.html' class='tag-link-84' title='2 sujets' style='font-size: 10.964705882353pt;'>redhat</a>
+<a href='tag/rsa.html' class='tag-link-51' title='1 sujet' style='font-size: 8pt;'>rsa</a>
+<a href='tag/serveur.html' class='tag-link-104' title='8 sujets' style='font-size: 18.705882352941pt;'>serveur</a>
+<a href='tag/smartphone.html' class='tag-link-57' title='1 sujet' style='font-size: 8pt;'>smartphone</a>
+<a href='tag/ssl.html' class='tag-link-47' title='2 sujets' style='font-size: 10.964705882353pt;'>ssl</a>
+<a href='tag/ssl-certificate.html' class='tag-link-52' title='1 sujet' style='font-size: 8pt;'>ssl certificate</a>
+<a href='tag/statistiques.html' class='tag-link-138' title='2 sujets' style='font-size: 10.964705882353pt;'>Statistiques</a>
+<a href='tag/stress.html' class='tag-link-108' title='3 sujets' style='font-size: 12.941176470588pt;'>stress</a>
+<a href='tag/stress-test.html' class='tag-link-109' title='3 sujets' style='font-size: 12.941176470588pt;'>stress test</a>
+<a href='tag/securite.html' class='tag-link-10' title='1 sujet' style='font-size: 8pt;'>Sécurité</a>
+<a href='tag/tablette.html' class='tag-link-58' title='1 sujet' style='font-size: 8pt;'>tablette</a>
+<a href='tag/transfert.html' class='tag-link-63' title='1 sujet' style='font-size: 8pt;'>transfert</a>
+<a href='tag/tsung.html' class='tag-link-103' title='3 sujets' style='font-size: 12.941176470588pt;'>Tsung</a>
+<a href='tag/tutoriel.html' class='tag-link-102' title='6 sujets' style='font-size: 17.058823529412pt;'>Tutoriel</a>
+<a href='tag/unix.html' class='tag-link-65' title='13 sujets' style='font-size: 22pt;'>Unix</a>
+<a href='tag/wamp.html' class='tag-link-131' title='2 sujets' style='font-size: 10.964705882353pt;'>Wamp</a>
+<a href='tag/web.html' class='tag-link-88' title='2 sujets' style='font-size: 10.964705882353pt;'>web</a>
+<a href='tag/wordpress.html' class='tag-link-60' title='1 sujet' style='font-size: 8pt;'>wordpress</a></div>
+</div><div id="archives-2" class="widget widget_archive"><h3>Archives</h3>		<ul>
+			<li><a href='2013/11.html'>novembre 2013</a></li>
+	<li><a href='2013/05.html'>mai 2013</a></li>
+	<li><a href='2013/04.html'>avril 2013</a></li>
+	<li><a href='2013/03.html'>mars 2013</a></li>
+	<li><a href='2013/02.html'>février 2013</a></li>
+	<li><a href='2013/01.html'>janvier 2013</a></li>
+	<li><a href='2012/12.html'>décembre 2012</a></li>
+		</ul>
+</div>		           
+	
+</div><!-- /#sidebar -->
+    </div><!-- /#content -->
+		
+	<div id="extended-footer">
+	
+		<div class="col-full">
+	
+			<div class="block one">
+				
+								
+			</div><!-- /.block -->
+			
+			<div class="block two">
+			
+							
+			</div><!-- /.block -->
+			
+			<div class="block three">
+				
+							
+			</div><!-- /.block -->
+			
+		</div><!-- /.col-full -->
+		
+	</div><!-- /#extended-footer -->
+	
+	<div id="footer">
+	
+		<div class="col-full">
+	
+			<div id="copyright" class="col-left">
+				<p>&copy; 2026 <a href="https://www.florian-bogey.fr">Florian Bogey</a>. Tous droits r&eacute;serv&eacute;s.</p>
+			</div>
+			
+			<div id="credit" class="col-right">
+				<p>Propuls&eacute; par <a href="http://www.wordpress.org">WordPress</a>. Design bas&eacute; sur <a href="http://www.woothemes.com">Bueno (Woothemes)</a></p>
+			</div>
+			
+		</div><!-- /.col-full -->
+		
+	</div><!-- /#footer -->
+	
+</div><!-- /#container -->
+<script type='text/javascript' src='wp-content/plugins/syntaxhighlighter/syntaxhighlighter3/scripts/shCore.js@ver=3.0.83c'></script>
+<script type='text/javascript' src='wp-content/plugins/syntaxhighlighter/syntaxhighlighter3/scripts/shBrushPlain.js@ver=3.0.83c'></script>
+<script type='text/javascript'>
+	(function(){
+		var corecss = document.createElement('link');
+		var themecss = document.createElement('link');
+		var corecssurl = "https://www.blog.florian-bogey.fr/wp-content/plugins/syntaxhighlighter/syntaxhighlighter3/styles/shCore.css?ver=3.0.83c";
+		if ( corecss.setAttribute ) {
+				corecss.setAttribute( "rel", "stylesheet" );
+				corecss.setAttribute( "type", "text/css" );
+				corecss.setAttribute( "href", corecssurl );
+		} else {
+				corecss.rel = "stylesheet";
+				corecss.href = corecssurl;
+		}
+		document.getElementsByTagName("head")[0].insertBefore( corecss, document.getElementById("syntaxhighlighteranchor") );
+		var themecssurl = "https://www.blog.florian-bogey.fr/wp-content/plugins/syntaxhighlighter/syntaxhighlighter3/styles/shThemeDefault.css?ver=3.0.83c";
+		if ( themecss.setAttribute ) {
+				themecss.setAttribute( "rel", "stylesheet" );
+				themecss.setAttribute( "type", "text/css" );
+				themecss.setAttribute( "href", themecssurl );
+		} else {
+				themecss.rel = "stylesheet";
+				themecss.href = themecssurl;
+		}
+		//document.getElementById("syntaxhighlighteranchor").appendChild(themecss);
+		document.getElementsByTagName("head")[0].insertBefore( themecss, document.getElementById("syntaxhighlighteranchor") );
+	})();
+	SyntaxHighlighter.config.strings.expandSource = '+ expand source';
+	SyntaxHighlighter.config.strings.help = '?';
+	SyntaxHighlighter.config.strings.alert = 'SyntaxHighlighter\n\n';
+	SyntaxHighlighter.config.strings.noBrush = 'Can\'t find brush for: ';
+	SyntaxHighlighter.config.strings.brushNotHtmlScript = 'Brush wasn\'t configured for html-script option: ';
+	SyntaxHighlighter.defaults['pad-line-numbers'] = false;
+	SyntaxHighlighter.defaults['toolbar'] = false;
+	SyntaxHighlighter.all();
+</script>
+<script type='text/javascript' src='wp-content/plugins/contact-form-7/includes/js/jquery.form.min.js@ver=3.40.0-2013.08.13'></script>
+<script type='text/javascript'>
+/* <![CDATA[ */
+var _wpcf7 = {"loaderUrl":"https:\/\/www.blog.florian-bogey.fr\/wp-content\/plugins\/contact-form-7\/images\/ajax-loader.gif","sending":"Envoi en cours ...","cached":"1"};
+/* ]]> */
+</script>
+<script type='text/javascript' src='wp-content/plugins/contact-form-7/includes/js/scripts.js@ver=3.5.2'></script>
+</body>
+</html>
+<!-- Dynamic page generated in 0.215 seconds. -->
+<!-- Cached page generated by WP-Super-Cache on 2026-12-21 00:00:50 -->
+
+<!-- Compression = gzip -->
+<!-- super cache -->
